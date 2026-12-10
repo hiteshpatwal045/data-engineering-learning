@@ -1,0 +1,9 @@
+Order_ID,Customer_ID,Customer_Name,Email,Order_Date,Product_Category,Quantity,Unit_Price,State
+ORD1001,C1001,John Smith,john.smith@???,<DATE>,Electronics,3,15500,Maharashtra
+ORD1002,C1002,Mary Jones,mary.jones@???,<DATE>,Furniture,2,26000,Karnataka
+ORD1015,C1015,Rahul Sharma,rahul.sharma@???,<DATE>,Electronics,1,45000,Delhi
+ORD1016,C1016,Priya Verma,priya.verma@???,<DATE>,Books,5,800,Uttar Pradesh
+ORD1017,C1017,Amit Kumar,amit.kumar@???,<DATE>,Toys,3,2500,Gujarat
+ORD1018,C1018,Sneha Patel,sneha.patel@???,<DATE>,Furniture,1,35000,Maharashtra
+ORD1019,C1019,Rohit Gupta,rohit.gupta@???,<DATE>,Electronics,2,22000,West Bengal
+ORD1020,C1020,Neha Agarwal,neha.agarwal@???,<DATE>,Books,8,600,Karnataka
