@@ -16,3 +16,5 @@ python etl.py
 ```
 
 Add a `.env` file with `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_NAME` and `DB_PORT`.
+
+docker compose up --build

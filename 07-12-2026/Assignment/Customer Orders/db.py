@@ -55,7 +55,6 @@ def build_rows(df):
     ))
   return rows
 
-
 def load_data(df):
   conn = get_connection()
   cursor = conn.cursor()
@@ -76,11 +75,14 @@ def load_data(df):
     conn.commit()
 
     cursor.execute("SELECT COUNT(*) FROM customer_orders")
-    print("Records loaded:", cursor.fetchone()[0])
+    count = cursor.fetchone()[0]
+    print("Records loaded:", count)
+    return count
 
   except mysql.connector.Error as e:
     conn.rollback()
     print("Load failed, rolled back:", e)
+    raise
 
   finally:
     cursor.close()

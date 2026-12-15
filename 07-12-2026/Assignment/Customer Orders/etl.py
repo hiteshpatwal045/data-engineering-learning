@@ -1,9 +1,12 @@
 # importing the libraries
 import pandas as pd
+import os
 from db import load_data
 
 # load the csv file
 df = pd.read_csv("customer_orders.csv")
+
+os.makedirs("output", exist_ok=True)
 
 
 # total records in the csv file
@@ -40,49 +43,37 @@ print("==================================")
 # Regex pattern for matching pattern
 pattern = r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"
 
-# All validation
-duplicate_ids = df[df["Order_ID"].duplicated()]
-long_names    = df[df["Customer_Name"].str.len() > 30]
-missing_state = df[df["State"].isna()]
-bad_price     = df[(df["Unit_Price"].isna()) | (df["Unit_Price"] <= 0)]
-bad_date      = df[df["Order_Date"].isna()]
-null_category = df[(df["Product_Category"] == "-") | (df["Product_Category"].isna())]
-neg_quantity  = df[(df["Quantity"].isna()) | (df["Quantity"] < 0)]
-invalid_email = df[~df["Email"].str.match(pattern,na=False)]
+# All validation rules (reason -> which rows fail it)
+rules = {
+  "Duplicate Order ID":    df["Order_ID"].duplicated(),
+  "Null Order ID":         df["Order_ID"].isna(),
+  "Null Customer ID":      df["Customer_ID"].isna(),
+  "Null Customer Name":    df["Customer_Name"].isna(),
+  "Name > 30":             df["Customer_Name"].str.len() > 30,
+  "Invalid email":         ~df["Email"].str.match(pattern, na=False),
+  "Invalid date":          df["Order_Date"].isna(),
+  "Null product category": (df["Product_Category"] == "-") | (df["Product_Category"].isna()),
+  "Negative quantity":     (df["Quantity"].isna()) | (df["Quantity"] < 0),
+  "Invalid unit price":    (df["Unit_Price"].isna()) | (df["Unit_Price"] <= 0),
+  "Missing state":         df["State"].isna(),
+}
+
+# print rejects per rule BEFORE removing
+for reason, mask in rules.items():
+  print("==================================")
+  print(f"{reason}:\n", df[mask])
+print("==================================")
 
 
-# print rejects BEFORE removing, and save them
-print("==================================")
-print("Duplicate Order IDs:\n", duplicate_ids)
-print("==================================")
-print("Invalid emails:\n", invalid_email)
-print("==================================")
-print("Invalid dates:\n", bad_date)
-print("==================================")
-print("Null category:\n", null_category)
-print("==================================")
-print("Negative quantity:\n", neg_quantity)
-print("==================================")
-print("Invalid price:\n", bad_price)
-print("==================================")
-print("Missing state:\n", missing_state)
-print("==================================")
-print("Name > 30:\n", long_names)
-print("==================================")
-
+# build Reject_Reason (a row can fail more than one rule)
+reasons = pd.Series("", index=df.index)
+for reason, mask in rules.items():
+  reasons[mask] = reasons[mask] + reason + "; "
 
 # Rejected Records
 print("==================================")
-reject  = pd.concat([
-  duplicate_ids,
-  invalid_email,
-  bad_date,
-  null_category,
-  neg_quantity,
-  bad_price,
-  missing_state,
-  long_names
-]).drop_duplicates()
+reject = df[reasons != ""].copy()
+reject["Reject_Reason"] = reasons[reasons != ""].str[:-2]
 print(f"Rejected Records size: \n{len(reject)}")
 print("==================================")
 print(f"Rejected Records: \n\n{reject.reset_index(drop=True)}")
@@ -122,30 +113,24 @@ print("==================================")
 
 
 # rejected records csv
-reject.to_csv("rejects_records.csv", index=False)
+reject.to_csv("output/rejects_records.csv", index=False)
 
 
-# load to sql
+# load to sql (returns the real row count from MySQL)
 print("==================================")
 print("Loading into MySQL")
-load_data(clean_df)
+loaded = load_data(clean_df)
 print("==================================")
-
 
 
 # reconciliation
 print("==================================")
 print("Reconciliation")
 print(f"Records in original file : {len(df)}")
-print(f"Records loaded in table  : {len(clean_df)}")
-print(f"Difference               : {len(df) - len(clean_df)}")
-print("Difference:")
-print(f"Duplicate Order ID    : {len(duplicate_ids)}")
-print(f"Invalid email         : {len(invalid_email)}")
-print(f"Invalid date          : {len(bad_date)}")
-print(f"Null product category : {len(null_category)}")
-print(f"Negative quantity     : {len(neg_quantity)}")
-print(f"Invalid unit price    : {len(bad_price)}")
-print(f"Missing state         : {len(missing_state)}")
-print(f"Name length > 30      : {len(long_names)}")
+print(f"Records rejected         : {len(reject)}")
+print(f"Records loaded in table  : {loaded}")
+print(f"Read = Rejected + Loaded : {len(df) == len(reject) + loaded}")
+print("Rejected by rule (a row can fail more than one rule):")
+for reason, mask in rules.items():
+  print(f"{reason:<22}: {int(mask.sum())}")
 print("==================================")
