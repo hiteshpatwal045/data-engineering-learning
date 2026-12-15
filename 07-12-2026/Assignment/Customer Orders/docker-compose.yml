@@ -22,6 +22,7 @@ services:
         condition: service_healthy
     volumes:
       - ./output:/app/output
+      - ./logs:/app/logs
 
 volumes:
   mysql_data:

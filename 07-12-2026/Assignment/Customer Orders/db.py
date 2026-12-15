@@ -1,7 +1,10 @@
 import os
 import mysql.connector
 from dotenv import load_dotenv
+from logger import get_logger
+
 load_dotenv()
+logger = get_logger(__name__)
 
 USER = os.getenv("DB_USER")
 PASSWORD = os.getenv("DB_PASSWORD")
@@ -11,6 +14,7 @@ DB_NAME = os.getenv("DB_NAME")
 
 
 def get_connection():
+  logger.info("Connecting to MySQL at %s:%s", HOST, PORT)
   conn = mysql.connector.connect(host=HOST, user=USER, password=PASSWORD, port=PORT)
   cursor = conn.cursor()
   cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_NAME}")
@@ -55,6 +59,7 @@ def build_rows(df):
     ))
   return rows
 
+
 def load_data(df):
   conn = get_connection()
   cursor = conn.cursor()
@@ -63,6 +68,7 @@ def load_data(df):
     create_table(cursor)
 
     cursor.execute("DELETE FROM customer_orders")
+    logger.info("Old rows cleared from customer_orders")
 
     query = """
     INSERT INTO customer_orders
@@ -76,12 +82,12 @@ def load_data(df):
 
     cursor.execute("SELECT COUNT(*) FROM customer_orders")
     count = cursor.fetchone()[0]
-    print("Records loaded:", count)
+    logger.info("Records loaded: %d", count)
     return count
 
   except mysql.connector.Error as e:
     conn.rollback()
-    print("Load failed, rolled back:", e)
+    logger.error("Load failed, rolled back: %s", e)
     raise
 
   finally:
