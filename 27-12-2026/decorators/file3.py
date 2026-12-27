@@ -32,3 +32,13 @@ def greet():
   print("Actual Funciton")
 
 greet()
+
+"""
+(at 1st)@dec1 call -> run everything before the functional call
+call @dec2
+(at 2nd)@dec2 call -> run everything before the functional call
+call -> actuall function call
+(at 2nd)@dec2 call -> run remaining calls after the call
+call back
+(at 1st)@dec1 call -> run remaining calls after the call
+"""
