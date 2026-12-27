@@ -1,17 +1,24 @@
 
 from functools import wraps
 
-def repeat(times):
-  def decorator(func):
-    @wraps(func)
-    def wrapper(*args,**kwargs):
-      for i in range(times):
-        func(*args,**kwargs)
-    return wrapper
-  return decorator
+def decorator1(func):
+  @wraps(func)
+  def wrapper(*args,**kwargs):
+    print("In Decorator1")
+    func(*args,**kwargs)
+  return wrapper
 
 
-@repeat(10)
+def decorator2(func):
+  @wraps(func)
+  def wrapper(*args,**kwargs):
+    print("In Decorator2")
+    func(*args,**kwargs)
+  return wrapper
+
+
+@decorator1
+@decorator2
 def greet():
   print("Hello")
 
